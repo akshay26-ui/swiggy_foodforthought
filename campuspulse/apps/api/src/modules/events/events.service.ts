@@ -6,6 +6,7 @@ import type {
   EventSummary,
   LiveProgressUpdate,
   PublicEventResponse,
+  PublicEventsListResponse,
   PublishEventResponse,
   UserRole,
 } from '@campuspulse/shared';
@@ -129,6 +130,7 @@ export interface EventsService {
     actor: EventsActor,
     eventId: string,
   ): Promise<PublishEventResponse>;
+  listPublicEvents(): Promise<PublicEventsListResponse>;
   getPublicEventByShareToken(shareToken: string): Promise<PublicEventResponse>;
   getPublicEventProgress(shareToken: string): Promise<LiveProgressUpdate>;
 }
@@ -234,10 +236,38 @@ export function createEventsService(deps: {
       } else if (actor.role === 'ADMIN') {
         rows = await deps.repository.listAll();
       } else {
-        rows = await deps.repository.listByStatus('OPEN');
+        rows = await deps.repository.listNonDraft();
       }
 
       return { events: rows.map(toEventSummary) };
+    },
+
+    async listPublicEvents(): Promise<PublicEventsListResponse> {
+      const rows = await deps.repository.listNonDraft();
+      return {
+        events: rows
+          .filter((row): row is EventRecord & { shareToken: string } =>
+            Boolean(row.shareToken),
+          )
+          .map((row) => {
+            const tier = getTier(row.lockedCount, DEFAULT_DEMO_TIERS);
+            return {
+              id: row.id,
+              name: row.name,
+              venue: row.venue,
+              eventDate: row.eventDate.toISOString(),
+              status: row.status,
+              shareToken: row.shareToken,
+              lockedCount: row.lockedCount,
+              targetParticipants: row.targetParticipants,
+              minThreshold: row.minThreshold,
+              tier: tier.tierName,
+              pricePerMeal: tier.pricePerMeal,
+              nextTierAt: tier.nextTierAt,
+              nextTierPrice: tier.nextTierPrice,
+            };
+          }),
+      };
     },
 
     async publishEvent(

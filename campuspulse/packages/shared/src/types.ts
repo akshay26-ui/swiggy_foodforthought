@@ -64,6 +64,8 @@ import type {
   MealSlotItemSchema,
   MenuMealItemSchema,
   PublicEventResponseSchema,
+  PublicEventSummarySchema,
+  PublicEventsListResponseSchema,
   PublishEventResponseSchema,
   ShareTokenParamSchema,
   SimulatedDeliveryStatusSchema,
@@ -214,6 +216,10 @@ export type EventDetailResponse = z.infer<typeof EventDetailResponseSchema>;
 export type EventListResponse = z.infer<typeof EventListResponseSchema>;
 export type PublishEventResponse = z.infer<typeof PublishEventResponseSchema>;
 export type PublicEventResponse = z.infer<typeof PublicEventResponseSchema>;
+export type PublicEventSummary = z.infer<typeof PublicEventSummarySchema>;
+export type PublicEventsListResponse = z.infer<
+  typeof PublicEventsListResponseSchema
+>;
 export type MenuMealItem = z.infer<typeof MenuMealItemSchema>;
 export type EventMenuResponse = z.infer<typeof EventMenuResponseSchema>;
 export type EventProgressResponse = z.infer<typeof EventProgressResponseSchema>;

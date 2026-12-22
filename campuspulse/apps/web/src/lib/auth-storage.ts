@@ -1,44 +1,24 @@
-import type { UserRole } from '@campuspulse/shared';
-
-const TOKEN_STORAGE_KEY = 'campuspulse.auth.token';
+const TOKEN_KEY = 'cp_jwt_token';
 
 export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+    const val = window.localStorage.getItem(TOKEN_KEY);
+    return val && val.trim().length > 0 ? val : null;
   } catch {
     return null;
   }
 }
 
-export function setStoredToken(token: string): void {
+export function setStoredToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    if (token && token.trim().length > 0) {
+      window.localStorage.setItem(TOKEN_KEY, token);
+    } else {
+      window.localStorage.removeItem(TOKEN_KEY);
+    }
   } catch {
-    // Ignore storage errors (e.g. private browsing restrictions)
-  }
-}
-
-export function clearStoredToken(): void {
-  try {
-    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-export function getHomeRouteForRole(role: UserRole): string {
-  switch (role) {
-    case 'ORGANISER':
-      return '/organiser';
-    case 'STUDENT':
-      return '/student';
-    case 'CAPTAIN':
-      return '/captain';
-    case 'VENDOR':
-      return '/vendor';
-    case 'PANTRY_MANAGER':
-      return '/pantry';
-    case 'ADMIN':
-      return '/admin';
+    // Ignore storage errors in restricted browsing contexts
   }
 }

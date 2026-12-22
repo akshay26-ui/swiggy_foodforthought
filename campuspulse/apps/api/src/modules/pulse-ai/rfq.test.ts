@@ -176,6 +176,11 @@ function createTestApp(): {
         .filter((e) => e.event.status === status)
         .map((e) => e.event);
     },
+    async listNonDraft() {
+      return [...eventStore.values()]
+        .filter((e) => e.event.status !== 'DRAFT')
+        .map((e) => e.event);
+    },
     async listAll() {
       return [...eventStore.values()].map((e) => e.event);
     },

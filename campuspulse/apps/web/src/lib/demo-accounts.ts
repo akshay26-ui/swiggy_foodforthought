@@ -1,45 +1,54 @@
 import type { UserRole } from '@campuspulse/shared';
 
-export interface DemoAccount {
-  role: UserRole;
+export interface SeededAccount {
   label: string;
   email: string;
   password: string;
+  role: UserRole;
+  summary: string;
 }
 
-/**
- * Matches the seeded demo users in apps/api/src/db/seed/data.ts.
- * No VENDOR account is seeded in the initial seed script.
- */
-export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
+export const DEMO_ACCOUNTS: SeededAccount[] = [
   {
-    role: 'ORGANISER',
-    label: 'Organiser (Aarav Mehta)',
+    label: 'Organiser',
     email: 'organiser@campuspulse.demo',
     password: 'demo1234',
+    role: 'ORGANISER',
+    summary: 'Create, publish, negotiate, approve quotes & view analytics',
   },
   {
-    role: 'STUDENT',
-    label: 'Student (Rohan Sharma)',
+    label: 'Student 01',
     email: 'student01@campuspulse.demo',
     password: 'demo1234',
+    role: 'STUDENT',
+    summary: 'Select meals, prepay & view single-use QR pickup pass',
   },
   {
-    role: 'CAPTAIN',
-    label: 'Campus Captain (Kabir Nair)',
+    label: 'Student 02',
+    email: 'student02@campuspulse.demo',
+    password: 'demo1234',
+    role: 'STUDENT',
+    summary: 'Second student account to test concurrent locks',
+  },
+  {
+    label: 'Captain 1',
     email: 'captain1@campuspulse.demo',
     password: 'demo1234',
+    role: 'CAPTAIN',
+    summary: 'Receive sealed batches, scan QR passes & close shifts',
   },
   {
-    role: 'PANTRY_MANAGER',
-    label: 'Pantry Manager (Maya Rao)',
+    label: 'Pantry Manager',
     email: 'pantry@campuspulse.demo',
     password: 'demo1234',
+    role: 'PANTRY_MANAGER',
+    summary: 'Manage Hostel Pantry CRUD, surplus & Instamart refills',
   },
   {
-    role: 'ADMIN',
     label: 'Admin',
     email: 'admin@campuspulse.demo',
     password: 'demo1234',
+    role: 'ADMIN',
+    summary: 'Fast-forward orders, trigger deadline job & reset demo',
   },
 ];

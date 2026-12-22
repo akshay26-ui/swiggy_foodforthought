@@ -3,7 +3,7 @@ import type {
   MealSlot,
   VegNonVegSplit,
 } from '@campuspulse/shared';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { db as defaultDb } from '../../db/client.js';
 import {
   auditLogs,
@@ -85,6 +85,7 @@ export interface EventsRepository {
   ): Promise<EventWithDetails | null>;
   listByOrganiser(organiserId: string): Promise<EventRecord[]>;
   listByStatus(status: EventStatus): Promise<EventRecord[]>;
+  listNonDraft(): Promise<EventRecord[]>;
   listAll(): Promise<EventRecord[]>;
   publish(input: {
     eventId: string;
@@ -310,6 +311,21 @@ export function createDrizzleEventsRepository(
         .from(events)
         .innerJoin(eventConfigs, eq(eventConfigs.eventId, events.id))
         .where(eq(events.status, status))
+        .orderBy(desc(events.createdAt));
+
+      const lockedCounts = await fetchLockedCounts(
+        database,
+        rows.map((r) => r.event.id),
+      );
+      return rows.map((row) => mapEventWithConfig(row, lockedCounts));
+    },
+
+    async listNonDraft(): Promise<EventRecord[]> {
+      const rows = await database
+        .select({ event: events, config: eventConfigs })
+        .from(events)
+        .innerJoin(eventConfigs, eq(eventConfigs.eventId, events.id))
+        .where(ne(events.status, 'DRAFT'))
         .orderBy(desc(events.createdAt));
 
       const lockedCounts = await fetchLockedCounts(

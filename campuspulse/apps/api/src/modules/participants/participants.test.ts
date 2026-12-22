@@ -101,6 +101,9 @@ function createTestSetup(deadline: Date) {
     async listByStatus() {
       return [];
     },
+    async listNonDraft() {
+      return [];
+    },
     async listAll() {
       return [];
     },

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { MealSlot, UserRole, VegNonVegSplit } from '@campuspulse/shared';
 
 export const DEMO_PASSWORD = 'demo1234';
-export const DEMO_CAMPUS = 'Main Campus';
+export const DEMO_CAMPUS = 'Rishihood University, Sonipat';
 
 /**
  * Generates a deterministic UUID-shaped identifier from a seed key so
@@ -444,7 +444,7 @@ export const SEED_EVENT: SeedEvent = {
   id: hackNightId,
   organiserId: SEED_ORGANISER.id,
   name: 'HackNight 2027',
-  venue: 'College Auditorium',
+  venue: 'North Gate Auditorium, Rishihood University',
   // 15 Feb 2027 20:45 IST (15:15 UTC)
   eventDate: new Date('2027-02-15T15:15:00.000Z'),
   status: 'DRAFT',

@@ -1,76 +1,118 @@
-# CampusPulse MVP
+# CampusPulse
 
-A transaction-based college event food platform built as a modular monolith MVP.
+A full-stack campus group food-ordering platform built as a modular monorepo with a **Next.js 16 + Tailwind v4** frontend connected to an **Express 5 + PostgreSQL + Drizzle ORM + Socket.IO** backend and shared **Zod** contracts.
 
 **Core flow:**
-`Create Event → Negotiate Deals (PulseAI) → Select Budget & Meal → Students Select & Prepay → Live Counter Unlocks Price Tiers → Auto-Order at Threshold → Campus Captain Receives Batch → Students Scan QR & Collect → Rescue Rack & Pantry`
+`Create Event -> Publish & Share -> Negotiate Deals (PulseAI) -> Approve Quote & Menu -> Students Select & Prepay (Idempotent) -> Live Counter Unlocks Price Tiers -> Auto-Order at Threshold -> Captain Receives Batch -> Students Scan Single-Use QR -> Reconciliation, Rescue Rack & Hostel Pantry`
 
-> **Demo Mode Notice:** Integrations for PulseAI vendor bids, payments, Swiggy order placement, delivery tracking, Instamart checkout, refunds, and NGO donation are **simulated**. All simulated responses include `simulated: true` and are labelled with a `SimulatedBadge` in the UI.
+> **Simulated Integrations Notice:** Vendor RFQ bids, payments/refunds, Swiggy batch order dispatch, live delivery progression, Instamart pantry checkout, and surplus recovery are **simulated**. Every simulated adapter response returns `simulated: true` with `provider: "SIMULATED_<NAME>"` (verified by `npm run test:simulated`), and the UI clearly labels simulated flows.
 
-## Documentation
+## Architecture
 
-- [docs/CONTEXT.md](docs/CONTEXT.md) — Product summary, roles, demo event (`HackNight 2027`), pricing tiers, simulated integrations, and scope boundaries.
-- [GEMINI.md](GEMINI.md) — Engineering rules and testing requirements.
-- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) — Detailed module breakdown, architecture, database schema, API endpoints, state machine, and roadmap.
+```text
+campuspulse/
+  packages/shared/     # @campuspulse/shared — Zod v4 schemas, enums, DTOs
+  apps/api/            # @campuspulse/api — Express 5, Drizzle ORM, PostgreSQL, Socket.IO (/live)
+  apps/web/            # @campuspulse/web — Next.js 16 (App Router), React 19, Tailwind v4, GSAP, Lenis, TanStack Query
+  Dockerfile           # API container build (runs simulated-flag audit & Drizzle migrations)
+  docker-compose.yml   # Local PostgreSQL 16 + optional services
+  render.yaml          # Render Blueprint for API + Postgres
+docs/
+  ARCHITECTURE.md
+  CONTEXT.md
+  DEMO_RUNBOOK.md
+  DEPLOYMENT.md
+  MVP_CHECKLIST.md
+```
 
-## Setup Instructions *(Placeholder)*
+## Key Backend Routes (`http://localhost:4000`)
 
-> **Status:** Application code has not been scaffolded yet. Replace these placeholders once the frontend and backend packages are initialized.
+- **Health:** `GET /health`, `GET /health/db`
+- **Auth (JWT):** `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
+- **Public Events:** `GET /public/events`, `GET /public/events/:shareToken`, `GET /public/events/:shareToken/progress`
+- **Events:** `POST /events`, `GET /events`, `GET /events/:id`, `GET /events/:id/progress`, `POST /events/:id/publish`, `GET /events/:id/analytics`
+- **PulseAI:** `POST /events/:id/negotiate`, `GET /events/:id/rfq`, `GET /events/:id/quotes`, `GET /events/:id/quotes/:quoteId/meals`, `GET /events/:id/recommendation`, `POST /events/:id/approve-quote`, `GET /events/:id/menu`
+- **Participants & Payments:** `POST /events/:id/register`, `GET /events/:id/my-participant`, `POST /participants/:id/select-meal`, `POST /payments/initiate` (`Idempotency-Key`, `X-Demo-Scenario`), `POST /payments/simulate-callback`, `GET /payments/:id`
+- **Orders & Admin:** `POST /events/:id/trigger-order`, `POST /admin/jobs/run-deadline-check`, `POST /admin/demo/fast-forward`, `POST /admin/demo/reset`
+- **QR & Captain:** `GET /passes/me`, `POST /passes/regenerate`, `POST /pickup/scan`, `GET /captain/events`, `GET /captain/events/:id`, `POST /captain/events/:id/receive`, `GET /captain/events/:id/reconciliation`, `POST /captain/events/:id/close-shift`, `GET /captain/events/:id/export.csv`
+- **Rescue Rack (5-point checklist):** `GET /rescue-rack/items`, `POST /rescue-rack/events/:eventId/generate`, `POST /rescue-rack/items/:id/checklist`, `POST /rescue-rack/items/:id/claim`, `POST /rescue-rack/items/:id/dispose`
+- **Hostel Pantry:** `GET /pantry/groups`, `GET /pantry/:groupId`, `POST /pantry/:groupId/items`, `PATCH /pantry/:groupId/items/:itemId`, `DELETE /pantry/:groupId/items/:itemId`, `POST /pantry/:groupId/consumption`, `GET /pantry/:groupId/suggestions`, `POST /pantry/:groupId/instamart-checkout`, `POST /pantry/:groupId/reconcile-surplus`
+- **Socket.IO (`/live`):** `event:join` / `event:leave` (JWT for `STUDENT`/`ORGANISER`, `shareToken` for public/other roles), `progress:update`, `batch:update`, `pantry:low-stock`
+
+## Frontend Routes (`http://localhost:3000`)
+
+- `/` — Editorial landing page (live public batch progress, approved/preview menu, partner bids, interactive QR pass preview, Pantry & Rescue highlights)
+- `/login` — Email/password login, student registration, and quick sign-in cards for seeded roles
+- `/order` — Student meal selection, allowance/upgrade calculation, idempotent simulated payment (`SUCCESS` / `FAIL` / `TIMEOUT`), live Socket.IO counter, HMAC-signed QR pass
+- `/organiser` — Create/publish events, copy share link, PulseAI negotiation, meal-level quote approval, 5-check auto-order report, live analytics funnel
+- `/pulse-ai` — Outbound RFQ JSON, ranked vendor rubric breakdown, and recommendation source
+- `/captain` — Assigned batch receipt & shortfall logging, camera/manual QR verification (`html5-qrcode`), reconciliation, close-shift, CSV manifest download
+- `/partner` — Read-only partner kitchen bids & counter-offer history (no vendor account is seeded)
+- `/rescue-pantry` — 5-point FSSAI surplus checklist, claim/dispose actions, Hostel Pantry CRUD, surplus reconciliation, simulated Instamart refill checkout
+
+## Seeded Accounts
+
+All seeded accounts share password `demo1234`:
+
+- `organiser@campuspulse.demo` (`ORGANISER`)
+- `student01@campuspulse.demo` … `student40@campuspulse.demo` (`STUDENT`)
+- `captain1@campuspulse.demo`, `captain2@campuspulse.demo` (`CAPTAIN`)
+- `pantry@campuspulse.demo` (`PANTRY_MANAGER`)
+- `admin@campuspulse.demo` (`ADMIN`)
+
+## Local Setup
 
 ### Prerequisites
 
-- Node.js (LTS — exact version TBD)
-- PostgreSQL (version TBD)
-- npm / pnpm (package manager TBD)
+- Node.js >= 20
+- PostgreSQL 16+ (local or via Docker Compose)
 
-### 1. Clone and Install Dependencies
-
-```bash
-# git clone <repo-url>
-# cd swiggy
-# Install backend and frontend dependencies (commands TBD)
-```
-
-### 2. Environment Variables
+### 1. Install Dependencies
 
 ```bash
-# Copy example env files once created:
-# cp backend/.env.example backend/.env
-# cp frontend/.env.example frontend/.env
+cd campuspulse
+npm install
 ```
 
-Planned variables:
-- `DATABASE_URL` — PostgreSQL connection string
-- `JWT_SECRET` — Auth token signing secret
-- `QR_SIGNING_SECRET` — Opaque pickup token signing secret
-- `OPENAI_API_KEY` — For PulseAI structured deal evaluation
-- `PORT` — Backend server port
-- `VITE_API_URL` / `VITE_SOCKET_URL` — Frontend API and Socket.IO endpoints
-
-### 3. Database Setup & Seed
+### 2. Configure Environment
 
 ```bash
-# Run Drizzle migrations (command TBD)
-# Seed demo data including "HackNight 2027" and demo restaurants (command TBD)
+cp .env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
 ```
 
-### 4. Run Locally
+Ensure `DATABASE_URL`, `JWT_SECRET`, `QR_SECRET`, and `CORS_ORIGIN=http://localhost:3000` are set in `apps/api/.env`, and `NEXT_PUBLIC_API_URL=http://localhost:4000` is set in `apps/web/.env.local`.
+
+### 3. Migrate & Seed Database
 
 ```bash
-# Start backend server (command TBD)
-# Start frontend dev server (command TBD)
+npm run build --workspace=@campuspulse/shared
+npm run db:migrate
+npm run db:seed
 ```
 
-### 5. Run Tests
+### 4. Run Dev Servers
 
 ```bash
-# Run pricing, state transition, and QR validation tests (command TBD)
+npm run dev
 ```
 
-## Planned Tech Stack
+- Web: `http://localhost:3000`
+- API: `http://localhost:4000`
 
-- **Frontend:** React + Vite + TypeScript (strict) + Chakra UI + TanStack Query + `html5-qrcode`
-- **Backend:** Node.js + Express + TypeScript (strict) + Socket.IO + Zod + JWT + `qrcode`
-- **Database:** PostgreSQL + Drizzle ORM
-- **AI:** OpenAI API (structured tool calls)
-- **Deployment:** Vercel (frontend) + Render (backend)
+### 5. Checks
+
+```bash
+npm run typecheck
+npm run test:simulated
+npm test
+npm run lint
+npm run build
+```
+
+## Asset & Open-Source Credits
+
+- UI motion & interactive components adapted from open-source **React Bits** (`DavidHDev/react-bits`), **GSAP**, **Lenis**, and **Motion**.
+- Original culinary & campus photography generated for CampusPulse (`apps/web/public/images/`).
+- Icons by **Lucide** (`lucide-react`).
+- Typography (SIL OFL): **Bricolage Grotesque**, **Instrument Serif**, **DM Sans**, **JetBrains Mono**.

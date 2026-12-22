@@ -1,6 +1,6 @@
 # GEMINI.md — CampusPulse MVP Rules
 
-Read [docs/CONTEXT.md](docs/CONTEXT.md) before making product, data, or architectural changes. Follow [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for module boundaries and workflows.
+Read [docs/CONTEXT.md](docs/CONTEXT.md) before making product, data, or architectural changes. Follow [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and workflows.
 
 ## Non-Negotiable Rules
 

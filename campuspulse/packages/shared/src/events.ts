@@ -95,6 +95,26 @@ export const PublicEventResponseSchema = z.object({
   mealSlots: z.array(MealSlotItemSchema),
 });
 
+export const PublicEventSummarySchema = z.object({
+  id: UuidSchema,
+  name: z.string().min(1),
+  venue: z.string().min(1),
+  eventDate: IsoDateTimeSchema,
+  status: EventStatusSchema,
+  shareToken: z.string().min(1),
+  lockedCount: z.number().int().nonnegative(),
+  targetParticipants: z.number().int().positive(),
+  minThreshold: z.number().int().positive(),
+  tier: z.string().min(1),
+  pricePerMeal: z.number().int().nonnegative(),
+  nextTierAt: z.number().int().positive().nullable(),
+  nextTierPrice: z.number().int().nonnegative().nullable(),
+});
+
+export const PublicEventsListResponseSchema = z.object({
+  events: z.array(PublicEventSummarySchema),
+});
+
 export const MenuMealItemSchema = z.object({
   mealId: UuidSchema,
   restaurantId: UuidSchema,

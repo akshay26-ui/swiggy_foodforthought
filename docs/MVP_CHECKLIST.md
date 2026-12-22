@@ -1,6 +1,6 @@
 # CampusPulse MVP Completion Checklist
 
-Audit of all **17 MVP requirements** from [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md#L852-L872).
+Audit of all **17 MVP requirements** across the CampusPulse full-stack platform (see [ARCHITECTURE.md](ARCHITECTURE.md) and [CONTEXT.md](CONTEXT.md)).
 
 **Progress:** `100%` implemented & unit/integration tested (**17 / 17** requirements). Live PostgreSQL + Playwright Chromium E2E execution is **pending** an active PostgreSQL database (`campuspulse` role/DB) and Chromium browser binaries — see [Environment Verification Gaps](#environment-verification-gaps) below.
 

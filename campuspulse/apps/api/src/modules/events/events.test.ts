@@ -102,6 +102,12 @@ function createInMemoryEventsRepository(): EventsRepository {
         .map((e) => e.event);
     },
 
+    async listNonDraft(): Promise<EventRecord[]> {
+      return [...store.values()]
+        .filter((e) => e.event.status !== 'DRAFT')
+        .map((e) => e.event);
+    },
+
     async listAll(): Promise<EventRecord[]> {
       return [...store.values()].map((e) => e.event);
     },
@@ -146,8 +152,7 @@ async function withServer(
   }
 }
 
-function buildApp(): Express {
-  const repository = createInMemoryEventsRepository();
+function buildApp(repository = createInMemoryEventsRepository()): Express {
   const eventsService = createEventsService({ repository });
   return createApp({
     corsOrigin: 'http://localhost:5173',
@@ -236,7 +241,8 @@ describe('events module endpoints', () => {
   });
 
   it('scopes GET /events by role, publishes DRAFT → OPEN with shareToken, and serves public endpoint', async () => {
-    const app = buildApp();
+    const repository = createInMemoryEventsRepository();
+    const app = buildApp(repository);
     const org1Token = signAccessToken(ORGANISER_1, TEST_JWT_SECRET);
     const org2Token = signAccessToken(ORGANISER_2, TEST_JWT_SECRET);
     const studentToken = signAccessToken(STUDENT_1, TEST_JWT_SECRET);
@@ -351,6 +357,32 @@ describe('events module endpoints', () => {
         `${baseUrl}/public/events/nonexistent-share-token-xyz`,
       );
       expect(missingPublic.status).toBe(404);
+
+      // Public list endpoint returns published events with tier info
+      const publicListRes = await fetch(`${baseUrl}/public/events`);
+      expect(publicListRes.status).toBe(200);
+      const publicListJson = (await publicListRes.json()) as {
+        events: Array<{ id: string; shareToken: string; status: string }>;
+      };
+      expect(publicListJson.events.map((e) => e.id)).toEqual([event1.id]);
+
+      // Transition OPEN -> NEGOTIATING -> LOCKING and verify students still see it
+      await repository.transitionStatus({
+        eventId: event1.id,
+        from: 'OPEN',
+        to: 'LOCKING',
+        actorId: ORGANISER_1.id,
+        action: 'EVENT_TEST_LOCKING',
+      });
+      const studentLocking = EventListResponseSchema.parse(
+        await (
+          await fetch(`${baseUrl}/events`, {
+            headers: { authorization: `Bearer ${studentToken}` },
+          })
+        ).json(),
+      );
+      expect(studentLocking.events.map((e) => e.id)).toEqual([event1.id]);
+      expect(studentLocking.events[0]?.status).toBe('LOCKING');
     });
   });
 });

@@ -9,3 +9,7 @@ test-results/
 *.log
 *.tsbuildinfo
 .DS_Store
+
+.next/
+next-env.d.ts
+.campuspulse-state.json

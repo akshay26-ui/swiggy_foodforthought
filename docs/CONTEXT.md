@@ -1,6 +1,6 @@
 # CampusPulse MVP — Project Context
 
-> **Source of truth** for product scope, demo seed values, roles, and simulation boundaries. See [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) for the full module-by-module plan and [GEMINI.md](../GEMINI.md) for engineering rules.
+> **Source of truth** for product scope, demo seed values, roles, and simulation boundaries. See [ARCHITECTURE.md](ARCHITECTURE.md) for system design and [GEMINI.md](../GEMINI.md) for engineering rules.
 
 ## Product Summary
 

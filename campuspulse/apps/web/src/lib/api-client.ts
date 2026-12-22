@@ -25,7 +25,7 @@ export interface RequestOptions<T> {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   headers?: Record<string, string>;
-  schema: ZodType<T>;
+  schema?: ZodType<T>;
   token?: string | null;
   signal?: AbortSignal;
 }
@@ -33,16 +33,24 @@ export interface RequestOptions<T> {
 const DEFAULT_API_BASE_URL = 'http://localhost:4000';
 
 export function getApiBaseUrl(): string {
-  const configured = import.meta.env.VITE_API_URL;
+  const configured = process.env.NEXT_PUBLIC_API_URL;
   if (typeof configured === 'string' && configured.trim().length > 0) {
     return configured.trim().replace(/\/+$/, '');
   }
   return DEFAULT_API_BASE_URL;
 }
 
-export async function apiRequest<T>(
+export function getSocketBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_SOCKET_URL;
+  if (typeof configured === 'string' && configured.trim().length > 0) {
+    return configured.trim().replace(/\/+$/, '');
+  }
+  return getApiBaseUrl();
+}
+
+export async function apiRequest<T = void>(
   path: string,
-  options: RequestOptions<T>,
+  options: RequestOptions<T> = {},
 ): Promise<T> {
   const baseUrl = getApiBaseUrl();
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -66,7 +74,12 @@ export async function apiRequest<T>(
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     signal: options.signal,
+    cache: 'no-store',
   });
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
 
   const rawText = await response.text();
   let jsonBody: unknown = null;
@@ -95,5 +108,56 @@ export async function apiRequest<T>(
     );
   }
 
+  if (!options.schema) {
+    return jsonBody as T;
+  }
+
   return options.schema.parse(jsonBody);
+}
+
+export async function downloadAuthenticatedCsv(
+  path: string,
+  fallbackFilename: string,
+): Promise<string> {
+  const baseUrl = getApiBaseUrl();
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const token = getStoredToken();
+
+  const response = await fetch(`${baseUrl}${normalizedPath}`, {
+    method: 'GET',
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    let msg = `CSV export failed with status ${response.status}`;
+    try {
+      const parsed = ApiErrorSchema.safeParse(JSON.parse(text));
+      if (parsed.success) msg = parsed.data.error.message;
+    } catch {
+      // Keep default error message
+    }
+    throw new ApiClientError(response.status, 'EXPORT_FAILED', msg);
+  }
+
+  const disposition = response.headers.get('Content-Disposition') ?? '';
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const filename = match?.[1] ?? fallbackFilename;
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  return filename;
+}
+
+export function getErrorMessage(error: unknown, fallback = 'Something went wrong'): string {
+  if (error instanceof ApiClientError) return error.message;
+  if (error instanceof Error && error.message.trim().length > 0) return error.message;
+  return fallback;
 }

@@ -5,6 +5,7 @@ import {
   IdParamSchema,
   LiveProgressUpdateSchema,
   PublicEventResponseSchema,
+  PublicEventsListResponseSchema,
   PublishEventResponseSchema,
   ShareTokenParamSchema,
 } from '@campuspulse/shared';
@@ -119,6 +120,15 @@ export function createPublicEventsRouter(deps: {
   eventsService: EventsService;
 }): Router {
   const router = Router();
+
+  router.get('/', async (_req, res, next) => {
+    try {
+      const list = await deps.eventsService.listPublicEvents();
+      res.status(200).json(PublicEventsListResponseSchema.parse(list));
+    } catch (error: unknown) {
+      next(error);
+    }
+  });
 
   router.get(
     '/:shareToken',
