@@ -1,0 +1,88 @@
+.cp-live-progress {
+  --progress-bar-radius: 9999px;
+  --progress-bar-track: var(--cp-progress-track);
+  --progress-bar-fill: var(--cp-progress-fill);
+  appearance: none;
+  border: 0 solid;
+  inline-size: 100%;
+  block-size: 10px;
+  border-radius: var(--progress-bar-radius);
+  overflow: clip;
+  background: var(--progress-bar-track);
+  display: block;
+}
+
+.cp-live-progress--compact {
+  block-size: 8px;
+}
+
+.cp-live-progress--unlocked {
+  --progress-bar-fill: var(--cp-progress-fill-unlocked);
+}
+
+.cp-live-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.cp-live-progress::-webkit-progress-value {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 400ms ease-out;
+}
+
+.cp-live-progress::-moz-progress-bar {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 400ms ease-out;
+}
+
+@keyframes cp-count-pop {
+  0% {
+    transform: scale(1);
+    color: var(--cp-count-pop);
+  }
+  40% {
+    transform: scale(1.06);
+    color: var(--cp-count-pop-peak);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cp-live-count-pop {
+  display: inline-block;
+  animation: cp-count-pop 400ms ease-out;
+}
+
+@keyframes cp-tier-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cp-tier-badge-pulse {
+  display: inline-flex;
+  animation: cp-tier-pulse 320ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-live-progress::-webkit-progress-value {
+    transition: none;
+  }
+
+  .cp-live-progress::-moz-progress-bar {
+    transition: none;
+  }
+
+  .cp-live-count-pop,
+  .cp-tier-badge-pulse {
+    animation: none;
+  }
+}

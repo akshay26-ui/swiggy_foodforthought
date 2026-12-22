@@ -1,0 +1,20 @@
+.cp-order-track-bike {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: left 600ms ease-out;
+}
+
+.cp-order-track-fill {
+  transition: width 600ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-order-track-bike {
+    transition: none;
+  }
+
+  .cp-order-track-fill {
+    transition: none;
+  }
+}

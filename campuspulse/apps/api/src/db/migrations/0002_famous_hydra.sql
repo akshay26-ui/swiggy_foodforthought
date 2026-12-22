@@ -1,0 +1,1 @@
+ALTER TABLE "event_configs" ADD COLUMN "expected_participants" integer;

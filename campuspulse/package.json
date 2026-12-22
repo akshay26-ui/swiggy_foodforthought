@@ -1,0 +1,43 @@
+{
+  "name": "campuspulse",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CampusPulse MVP monorepo",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "npm run build --workspace=@campuspulse/shared && concurrently -n \"api,web\" -c \"green,magenta\" \"npm run dev --workspace=@campuspulse/api\" \"npm run dev --workspace=@campuspulse/web\"",
+    "build": "npm run build --workspace=@campuspulse/shared && npm run build --workspace=@campuspulse/api && npm run build --workspace=@campuspulse/web",
+    "build:prod": "npm run build --workspace=@campuspulse/shared && npm run test:simulated --workspace=@campuspulse/api && npm run build --workspace=@campuspulse/api && npm run build --workspace=@campuspulse/web",
+    "test": "npm run build --workspace=@campuspulse/shared && npm run test --workspaces --if-present",
+    "test:simulated": "npm run build --workspace=@campuspulse/shared && npm run test:simulated --workspace=@campuspulse/api",
+    "test:e2e": "npm run build --workspace=@campuspulse/shared && npm run test:e2e --workspace=@campuspulse/web",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run build --workspace=@campuspulse/shared && npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate --workspace=@campuspulse/api",
+    "db:migrate": "npm run db:migrate --workspace=@campuspulse/api",
+    "db:seed": "npm run db:seed --workspace=@campuspulse/api",
+    "db:reset": "npm run db:reset --workspace=@campuspulse/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.0",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

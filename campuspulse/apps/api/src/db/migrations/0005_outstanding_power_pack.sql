@@ -1,0 +1,2 @@
+ALTER TABLE "pickup_passes" DROP CONSTRAINT "pickup_passes_participant_id_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "pickup_passes_active_participant_unique" ON "pickup_passes" USING btree ("participant_id") WHERE "pickup_passes"."status" = 'ACTIVE';

@@ -1,0 +1,1 @@
+ALTER TABLE "restaurant_quotes" ADD COLUMN "details" jsonb;

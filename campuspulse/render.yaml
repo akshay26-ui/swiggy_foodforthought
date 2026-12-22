@@ -1,0 +1,38 @@
+# Render Blueprint for CampusPulse MVP (prepare only — do not deploy yet)
+databases:
+  - name: campuspulse-db
+    databaseName: campuspulse
+    user: campuspulse
+    plan: free
+    region: singapore
+    postgresMajorVersion: '16'
+
+services:
+  - type: web
+    name: campuspulse-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /health/db
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: campuspulse-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: QR_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SOCKET_ORIGIN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
