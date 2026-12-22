@@ -23,6 +23,7 @@ import { useThemeToast } from '@/components/providers/ThemeToastProvider';
 import { AuthGate } from '@/components/ui/AuthGate';
 import { Button, DietaryDot, SimulatedBadge, SkeletonBlock, StatusChip } from '@/components/ui/primitives';
 import { TierProgressBar } from '@/components/ui/TierProgressBar';
+import { QrCanvas } from '@/components/ui/QrCanvas';
 import CountUp from '@/components/vendor/react-bits/CountUp';
 import { ApiClientError, apiRequest, getErrorMessage } from '@/lib/api-client';
 import { formatEventDate, formatInr } from '@/lib/media';
@@ -350,25 +351,42 @@ export default function OrganiserPage() {
 
             <div className="space-y-2">
               {shareUrl ? (
-                <div className="rounded-[10px] bg-[#fafaf8] p-3 text-xs dark:bg-[#23252f]">
-                  <div className="font-semibold text-[#5d6070] dark:text-[#9a9da8]">Public share link</div>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate font-mono text-[11px]">{shareUrl}</span>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(shareUrl);
-                        showToast('info', 'Share link copied.');
-                      }}
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                    </Button>
+                <div className="flex flex-col gap-3 rounded-[10px] bg-[#fafaf8] p-3 text-xs sm:flex-row sm:items-center dark:bg-[#23252f]">
+                  <QrCanvas
+                    value={shareUrl}
+                    size={108}
+                    alt={`Share link QR code for ${event.name}`}
+                    downloadFileName={`${event.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-share-qr.png`}
+                  />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div>
+                      <div className="font-semibold text-[#5d6070] dark:text-[#9a9da8]">
+                        Student share link &amp; QR
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#5d6070] dark:text-[#9a9da8]">
+                        Scan with any phone camera to open meal selection.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
+                        {shareUrl}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(shareUrl);
+                          showToast('info', 'Share link copied.');
+                        }}
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ) : (
                 <div className="rounded-[10px] border border-dashed border-[#dcdcd8] p-3 text-xs text-[#5d6070] dark:border-[#343644]">
-                  Publish this DRAFT event to generate a share token and outbound PulseAI RFQ.
+                  Publish this DRAFT event to generate a share link, scannable QR code, and outbound PulseAI RFQ.
                 </div>
               )}
               <Button

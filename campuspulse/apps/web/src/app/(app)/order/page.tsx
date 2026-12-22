@@ -139,6 +139,10 @@ function OrderPageInner() {
   );
   const myStatus = myPartQuery.data?.participant?.status ?? null;
   const alreadyLocked = myStatus === 'LOCKED' || myStatus === 'COLLECTED';
+  const shareUrl =
+    typeof window !== 'undefined' && shareToken
+      ? `${window.location.origin}/order?share=${encodeURIComponent(shareToken)}`
+      : null;
 
   if (authLoading) return <SkeletonBlock className="h-96" />;
 
@@ -146,15 +150,24 @@ function OrderPageInner() {
     return (
       <div className="space-y-6">
         {publicEventQuery.data ? (
-          <div className="panel p-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusChip status={publicEventQuery.data.status} />
-              <span className="text-xs text-[#5d6070]">Shared public preview</span>
+          <div className="panel flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusChip status={publicEventQuery.data.status} />
+                <span className="text-xs text-[#5d6070]">Shared public preview</span>
+              </div>
+              <h1 className="font-display mt-2 text-3xl font-bold">{publicEventQuery.data.name}</h1>
+              <p className="mt-1 text-sm text-[#5d6070]">
+                {publicEventQuery.data.venue} · {formatEventDate(publicEventQuery.data.eventDate)} · Budget ₹{publicEventQuery.data.config.budgetPerPerson}
+              </p>
             </div>
-            <h1 className="font-display mt-2 text-3xl font-bold">{publicEventQuery.data.name}</h1>
-            <p className="mt-1 text-sm text-[#5d6070]">
-              {publicEventQuery.data.venue} · {formatEventDate(publicEventQuery.data.eventDate)} · Budget ₹{publicEventQuery.data.config.budgetPerPerson}
-            </p>
+            {shareUrl ? (
+              <QrCanvas
+                value={shareUrl}
+                size={112}
+                alt={`Share link QR code for ${publicEventQuery.data.name}`}
+              />
+            ) : null}
           </div>
         ) : null}
         <AuthGate
@@ -594,7 +607,12 @@ function OrderPageInner() {
                   borderColor={dark ? '#343644' : '#e3e3de'}
                   stub={
                     <div className="flex h-full flex-col items-center justify-center p-2">
-                      <QrCanvas value={myPassQuery.data.qrPayload} size={82} />
+                      <QrCanvas
+                        value={myPassQuery.data.qrPayload}
+                        src={myPassQuery.data.qrDataUrl}
+                        size={92}
+                        alt={`Pickup QR code for ${myPassQuery.data.mealName ?? 'meal pass'}`}
+                      />
                     </div>
                   }
                 >
@@ -613,6 +631,18 @@ function OrderPageInner() {
                     </div>
                   </div>
                 </TearTicket>
+                <div className="mt-4 flex w-full flex-col items-center rounded-[12px] border border-[#eaeae7] bg-[#fafaf8] p-4 dark:border-[#2a2c38] dark:bg-[#23252f]">
+                  <div className="mb-2 text-[11px] font-semibold text-[#5d6070] dark:text-[#9a9da8]">
+                    Scan at pickup counter
+                  </div>
+                  <QrCanvas
+                    value={myPassQuery.data.qrPayload}
+                    src={myPassQuery.data.qrDataUrl}
+                    size={188}
+                    alt={`Pickup QR code for ${myPassQuery.data.mealName ?? 'meal pass'}`}
+                    downloadFileName={`pickup-pass-${myPassQuery.data.pass.id.slice(0, 8)}.png`}
+                  />
+                </div>
                 <div className="mt-4 flex w-full flex-wrap gap-2">
                   <Button
                     size="sm"
@@ -639,9 +669,24 @@ function OrderPageInner() {
                 </div>
               </div>
             ) : (
-              <p className="rounded-[10px] border border-dashed border-[#dcdcd8] p-4 text-xs leading-relaxed text-[#5d6070] dark:border-[#343644] dark:text-[#9a9da8]">
-                Your HMAC-signed single-use QR pass is issued automatically once your payment locks (and when the batch order is placed).
-              </p>
+              <div className="space-y-3 rounded-[10px] border border-dashed border-[#dcdcd8] p-4 text-xs leading-relaxed text-[#5d6070] dark:border-[#343644] dark:text-[#9a9da8]">
+                <p>
+                  Your HMAC-signed single-use QR pass is issued automatically once your payment locks and the batch order is placed.
+                </p>
+                {shareUrl ? (
+                  <div className="flex flex-col items-center gap-2 rounded-[10px] bg-[#fafaf8] p-3 dark:bg-[#23252f]">
+                    <div className="font-semibold text-[#282c3f] dark:text-white">
+                      Share event to unlock the next price tier
+                    </div>
+                    <QrCanvas
+                      value={shareUrl}
+                      size={128}
+                      alt={`Share QR code for ${activeEvent?.name ?? 'event'}`}
+                      downloadFileName="event-share-qr.png"
+                    />
+                  </div>
+                ) : null}
+              </div>
             )}
           </div>
         </div>

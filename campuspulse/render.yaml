@@ -11,6 +11,7 @@ services:
   - type: web
     name: campuspulse-api
     runtime: docker
+    rootDir: campuspulse
     dockerfilePath: ./Dockerfile
     dockerContext: .
     region: singapore
