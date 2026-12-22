@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
@@ -46,12 +46,15 @@ const ROLE_ICON: Record<string, React.ComponentType<{ className?: string; stroke
   VENDOR: Bot,
 };
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, login, register, logout } = useAuth();
   const { showToast, dark } = useThemeToast();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(() =>
+    searchParams.get('mode') === 'register' ? 'register' : 'login',
+  );
   const [name, setName] = useState('');
   const [campus, setCampus] = useState('Rishihood University, Sonipat');
   const [email, setEmail] = useState('');
@@ -72,7 +75,7 @@ export default function LoginPage() {
       showToast('success', `Welcome, ${authed.name} (${authed.role}).`);
       router.push(ROLE_REDIRECT[authed.role] ?? '/order');
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not connect to API on localhost:4000.'));
+      setError(getErrorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -86,9 +89,7 @@ export default function LoginPage() {
       showToast('success', `Signed in as ${authed.name} (${authed.role}).`);
       router.push(ROLE_REDIRECT[authed.role] ?? '/order');
     } catch (err) {
-      setError(
-        getErrorMessage(err, 'Backend API (localhost:4000) is offline — start PostgreSQL & API to authenticate.'),
-      );
+      setError(getErrorMessage(err));
     } finally {
       setBusy(null);
     }
@@ -446,5 +447,13 @@ export default function LoginPage() {
         </main>
       </div>
     </ClickSpark>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[100dvh] bg-white dark:bg-[#0d0e13]" />}>
+      <LoginContent />
+    </Suspense>
   );
 }

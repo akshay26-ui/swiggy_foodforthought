@@ -158,6 +158,11 @@ export async function downloadAuthenticatedCsv(
 
 export function getErrorMessage(error: unknown, fallback = 'Something went wrong'): string {
   if (error instanceof ApiClientError) return error.message;
-  if (error instanceof Error && error.message.trim().length > 0) return error.message;
+  if (error instanceof Error && error.message.trim().length > 0) {
+    if (/failed to fetch|networkerror|load failed/i.test(error.message)) {
+      return `Cannot reach the API server (${getApiBaseUrl()}) — start PostgreSQL & Express in prototype/campuspulse to continue.`;
+    }
+    return error.message;
+  }
   return fallback;
 }

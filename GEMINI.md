@@ -29,6 +29,11 @@ Read [docs/CONTEXT.md](docs/CONTEXT.md) before making product, data, or architec
      - **What was tested** (commands run & results, or why tests were not yet runnable)
      - **What remains**
 
+## UI & Design Craft Default
+
+- **Default skill for all UI changes:** Apply `impeccable` (plus `emil-design-eng`, `design-taste-frontend`, `high-end-visual-design`, and `redesign-existing-projects` where relevant) by default on every frontend creation, redesign, polish, or layout task.
+- Keep Swiggy-inspired restraint: warm neutrals (`#fafaf8` / `#ffffff` / `#1e202d`), disciplined `#fc8019` accent, WCAG AA contrast (`#1e202d` ink on `#fc8019` fills), no nested card soup, no harsh cartoon borders, and fresh visual verification in Chrome before claiming done.
+
 ## Architecture & Data Integrity Conventions
 
 - **Modular monolith:** Keep backend code organized by feature module (`src/modules/<feature>/`) with third-party/simulated adapters isolated under `src/integrations/`.

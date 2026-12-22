@@ -12,6 +12,9 @@ A stage-ready guide to presenting **CampusPulse** to hackathon judges — coveri
 >
 > **Honesty first:** Every external dependency we don't have live access to (vendor bids, payments, Swiggy order placement, delivery tracking, Instamart checkout, refunds, NGO donations) is **explicitly simulated**, flagged with `simulated: true` in the API, and marked with a visible `SIMULATED` pill in the UI. Every business rule, lock, state machine, pricing calculation, QR signature, and reconciliation check is **100% real** in PostgreSQL and Express.
 
+### Primary Survey Evidence
+- **Campus Group-Ordering Survey Responses:** [Google Sheets — Primary Survey Evidence](https://docs.google.com/spreadsheets/d/1jEQv0SwiePEnJQ_RLXQxqZhFBhv8ISdQe7QChtuOb_8/edit?resourcekey=&gid=1006992018#gid=1006992018)
+
 ---
 
 ## 2. Demo Setup & Cheat Sheet

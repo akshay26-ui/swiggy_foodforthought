@@ -7,6 +7,12 @@ A full-stack campus group food-ordering platform built as a modular monorepo wit
 
 > **Simulated Integrations Notice:** Vendor RFQ bids, payments/refunds, Swiggy batch order dispatch, live delivery progression, Instamart pantry checkout, and surplus recovery are **simulated**. Every simulated adapter response returns `simulated: true` with `provider: "SIMULATED_<NAME>"` (verified by `npm run test:simulated`), and the UI clearly labels simulated flows.
 
+## Survey & Problem Validation Evidence
+
+Primary campus user-research responses collected during problem discovery (students, fest organisers, and hostel residents at Rishihood University) are documented in the project survey sheet:
+
+- **Campus Food-Ordering & Group Event Survey Responses:** [Google Sheets — Primary Survey Evidence](https://docs.google.com/spreadsheets/d/1jEQv0SwiePEnJQ_RLXQxqZhFBhv8ISdQe7QChtuOb_8/edit?resourcekey=&gid=1006992018#gid=1006992018)
+
 ## Architecture
 
 ```text
