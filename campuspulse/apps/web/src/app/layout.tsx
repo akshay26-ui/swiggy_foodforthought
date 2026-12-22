@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, DM_Sans, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
-import { CurtainPreloader } from '@/components/motion/CurtainPreloader';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { ThemeToastProvider } from '@/components/providers/ThemeToastProvider';
@@ -36,9 +35,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CampusPulse — Group Event Ordering & Shared Pantry',
+  title: 'Swiggy · Order Food, Groceries & CampusPulse Group Orders',
   description:
-    'Order meals together for campus fests, hackathons, and hostels — with live volume pricing, single-gate QR pickup, and shared pantry refills.',
+    'Swiggy-inspired hackathon concept storefront integrating CampusPulse group event ordering, Instamart pantry refills, and live restaurant chains.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -49,7 +48,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-[100dvh] antialiased">
-        <CurtainPreloader />
         <QueryProvider>
           <ThemeToastProvider>
             <AuthProvider>{children}</AuthProvider>

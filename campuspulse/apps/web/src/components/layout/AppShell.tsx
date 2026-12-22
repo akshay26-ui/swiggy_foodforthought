@@ -70,8 +70,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       <header className="sticky top-0 z-30 border-b border-[#eaeae7] bg-white/95 backdrop-blur-md dark:border-[#2a2c38] dark:bg-[#17171b]/95">
         <div className="mx-auto flex min-h-[72px] max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="hidden rounded-full border border-[#e9e9eb] px-2.5 py-1 text-xs font-semibold text-[#5d6070] hover:border-[#fc8019] hover:text-[#fc8019] sm:inline-flex"
+            >
+              ← Swiggy
+            </Link>
+            <Link href="/campuspulse" className="flex items-center gap-2.5">
               <BrandMark size={28} />
               <span className="font-display text-[20px] font-bold tracking-tight text-[#1e202d] dark:text-white">
                 CampusPulse

@@ -23,6 +23,7 @@ import { useLiveProgress } from '@/components/providers/LiveSocketProvider';
 import { useThemeToast } from '@/components/providers/ThemeToastProvider';
 import { SlicedLetters } from '@/components/motion/SlicedLetters';
 import { CurtainLift } from '@/components/motion/CurtainLift';
+import { CurtainPreloader } from '@/components/motion/CurtainPreloader';
 import { SignatureFooter } from '@/components/motion/SignatureFooter';
 import CountUp from '@/components/vendor/react-bits/CountUp';
 import SpotlightCard from '@/components/vendor/react-bits/SpotlightCard';
@@ -283,7 +284,9 @@ export const LandingClient: React.FC = () => {
   ];
 
   return (
-    <ClickSpark sparkColor="#fc8019" sparkSize={10} sparkRadius={22} sparkCount={8} duration={420}>
+    <>
+      <CurtainPreloader />
+      <ClickSpark sparkColor="#fc8019" sparkSize={10} sparkRadius={22} sparkCount={8} duration={420}>
       <div
         id="top"
         ref={rootRef}
@@ -330,12 +333,20 @@ export const LandingClient: React.FC = () => {
 
         <header className="sticky top-0 z-30 border-b border-[#eaeae7] bg-white/95 backdrop-blur-md dark:border-[#282a36] dark:bg-[#14151c]/95">
           <div className="mx-auto flex h-[80px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:h-[86px] sm:px-8">
-            <Link href="/" className="flex items-center gap-2.5">
-              <BrandMark size={30} />
-              <span className="font-display text-[22px] font-bold tracking-[-0.03em] text-[#1e202d] dark:text-white">
-                CampusPulse
-              </span>
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="hidden rounded-full border border-[#e9e9eb] px-3 py-1 text-xs font-semibold text-[#5d6070] hover:border-[#fc8019] hover:text-[#fc8019] sm:inline-flex"
+              >
+                ← Swiggy
+              </Link>
+              <Link href="/campuspulse" className="flex items-center gap-2.5">
+                <BrandMark size={30} />
+                <span className="font-display text-[22px] font-bold tracking-[-0.03em] text-[#1e202d] dark:text-white">
+                  CampusPulse
+                </span>
+              </Link>
+            </div>
 
             <nav aria-label="Primary" className="hidden items-center gap-1 whitespace-nowrap lg:flex">
               <Link
@@ -852,6 +863,7 @@ export const LandingClient: React.FC = () => {
 
         <SignatureFooter />
       </div>
-    </ClickSpark>
+      </ClickSpark>
+    </>
   );
 };

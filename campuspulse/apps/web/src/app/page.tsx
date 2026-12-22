@@ -1,6 +1,6 @@
 import React from 'react';
-import { LandingClient } from '@/components/landing/LandingClient';
+import { StorefrontHome } from '@/components/storefront/StorefrontHome';
 
 export default function HomePage() {
-  return <LandingClient />;
+  return <StorefrontHome />;
 }
